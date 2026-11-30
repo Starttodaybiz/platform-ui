@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "next": "15.5.29",
+    "next": "16.4.6",
     "playwright": "1.63.0",
     "react": "19.1.0",
     "react-dom": "19.1.0"
