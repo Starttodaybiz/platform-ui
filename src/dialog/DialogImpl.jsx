@@ -30,8 +30,13 @@ const CSS = `
 `;
 
 export function Dialog({
-  onClose, label, children, width = 560, dismissOnBackdrop = true, zIndex = 1100, style,
+  onClose, label, children, width = 560, dismissOnBackdrop = true, zIndex = 1100, style, opener,
 }) {
+  // Return focus to the element that opened the dialog, recorded by ./Dialog.jsx before any autoFocus
+  // child could move it. Fall back to Base UI's own choice if that element is gone or was <body>.
+  const finalFocus = () => (
+    opener && opener.isConnected && opener !== opener.ownerDocument.body ? opener : true
+  );
   return (
     <Base.Root
       open
@@ -59,6 +64,7 @@ export function Dialog({
         >
           <Base.Popup
             aria-label={label}
+            finalFocus={finalFocus}
             className="st-dialog-popup"
             style={{
               width: '100%', maxWidth: width, maxHeight: 'calc(100vh - 48px)', overflowY: 'auto',

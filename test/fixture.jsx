@@ -11,7 +11,8 @@ function App() {
     <div style={{ padding: 24 }}>
       <button id="open-form" onClick={() => setOpen('form')}>Open form</button>{' '}
       <button id="open-sticky" onClick={() => setOpen('sticky')}>Open sticky form</button>{' '}
-      <button id="open-detail" onClick={() => setOpen('detail')}>Open detail</button>
+      <button id="open-detail" onClick={() => setOpen('detail')}>Open detail</button>{' '}
+      <button id="open-autofocus" onClick={() => setOpen('autofocus')}>Open confirm</button>
       <div style={{ height: 3000 }}>tall page, so scroll lock is observable</div>
       {open === 'form' && (
         <Dialog label="Add employee" onClose={close} width={520} style={{ padding: 24 }}>
@@ -27,6 +28,11 @@ function App() {
       {open === 'detail' && (
         <Dialog label="Test Person" onClose={close} width={720} style={{ padding: 24 }}>
           <DialogClose /> <a href="#x">A link</a> <button>Edit</button>
+        </Dialog>
+      )}
+      {open === 'autofocus' && (
+        <Dialog label="Confirm write" onClose={close} width={420} style={{ padding: 24 }}>
+          <button onClick={close}>Cancel</button> <button autoFocus>Confirm</button>
         </Dialog>
       )}
     </div>
