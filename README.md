@@ -93,6 +93,8 @@ What it guarantees (checked by `npm test`, the form in Chromium):
 - the confirmation replaces the form and takes focus; the address typed on the sign-in page carries over through
   `sessionStorage`, never the URL
 - where the app has its own "Forgot password" page, the form offers it first
+- its fields are white with dark text even on a page that declares a dark colour scheme (`<meta name="color-scheme"
+  content="dark">` or `"light dark"`) or colours inputs in its own CSS: it is drawn for a white card
 
 Three pieces in an app:
 

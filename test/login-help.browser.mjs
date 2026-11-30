@@ -14,6 +14,9 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'error',
 });
 writeFileSync(join(out, 'index.html'), '<!doctype html><html lang="en"><body style="background:#1E3A5F"><div id="root"></div><script src="app.js"></script></body></html>');
+// An app whose layout declares a dark colour scheme (carl, mga, Brokers, Platform-Admin say "dark"; HR, insure, C2C,
+// prohr say "light dark") and whose own CSS colours inputs. The form still sits in a white card there.
+writeFileSync(join(out, 'dark.html'), '<!doctype html><html lang="en"><head><meta name="color-scheme" content="dark"><style>input,textarea{color:rgb(26,25,23)}</style></head><body style="background:#1E3A5F"><div id="root"></div><script src="app.js"></script></body></html>');
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -85,6 +88,22 @@ expect(await page.getByRole('link', { name: 'Reset it yourself' }).count() === 0
 expect(await page.getByRole('link', { name: 'Back to sign in' }).getAttribute('href') === '/login', 'a sign-in link to another site falls back to /login');
 await withProps({ resetHref: 'https://evil.example/reset' });
 expect(await page.getByRole('link', { name: 'Reset it yourself' }).count() === 0, 'a reset link to another site is dropped');
+
+// 6. On a page that declares a dark colour scheme, with the person's system in dark mode, the fields are still light
+//    with dark text: the form is drawn for a white card. Before this, the browser drew them dark grey (rgb 59,59,59).
+await page.emulateMedia({ colorScheme: 'dark' });
+await page.goto(url().replace('index.html', 'dark.html'));
+await page.evaluate(() => localStorage.setItem('__props', '{}'));
+await page.reload(); await page.waitForSelector('#login-help-email');
+const look = (sel) => page.$eval(sel, (e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color, scheme: c.colorScheme }; });
+for (const [sel, what] of [['#login-help-email', 'the address field'], ['#login-help-detail', 'the detail box']]) {
+  const c = await look(sel);
+  expect(c.bg === 'rgb(255, 255, 255)', `${what} is white on a dark-scheme page (${c.bg})`);
+  expect(c.color === 'rgb(15, 23, 42)', `${what} types dark text on a dark-scheme page (${c.color})`);
+}
+const radio = await look('input[type=radio]');
+expect(radio.scheme === 'light', `the choices draw light on a dark-scheme page (${radio.scheme})`);
+await page.emulateMedia({ colorScheme: 'light' });
 
 expect(errors.length === 0, `no page errors (${errors.join(' | ')})`);
 await browser.close();
