@@ -129,6 +129,30 @@ Three pieces in an app:
 
 An app's key must be in `fn_login_help_submit`'s list, or every request is answered "try again".
 
+## Cards that open something: `cardButton`
+
+A card, tile or row that opens a dialog is usually a `<div onClick>`, because it holds block layout a `<button>` may
+not contain. Tab skips a bare `<div onClick>`, and it ignores Enter and Space, so keyboard users can't open it.
+Spread `cardButton` onto it instead of `onClick`:
+
+```jsx
+import { cardButton } from '@start-today/platform-ui/card-button';
+
+<div {...cardButton(() => setSelected(row))} style={…}>…</div>
+```
+
+That gives it `role="button"`, `tabIndex={0}` and `aria-haspopup="dialog"`. Enter activates it on keydown, and Space
+on keyup without scrolling the page. Keys typed in a field inside the card are left alone, and keyboard focus gets a
+visible outline. Its accessible name is its visible text.
+
+- **No handler, no button.** `cardButton(undefined)` returns `{}`. A shared tile that is only sometimes clickable can
+  always spread it and stays a plain div when it has nothing to do.
+- **Navigating rows:** `cardButton(go, { opens: null })` claims no popup.
+- **Plain JavaScript, no JSX,** so bare-Node tests can import it.
+- Spread it **before** any `style` or `className` you set, so yours win. Don't also pass your own `onClick`.
+
+`npm test` checks every point above in Chromium (`test/card-button.browser.mjs`).
+
 ## Develop
 
 ```bash
