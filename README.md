@@ -1,7 +1,7 @@
 # @start-today/platform-ui
 
-Shared UI primitives for the Start Today apps. Today it holds one: an accessible, centred **Dialog**
-built on [Base UI](https://base-ui.com).
+Shared UI primitives for the Start Today apps: an accessible, centred **Dialog** built on
+[Base UI](https://base-ui.com), and the **"Help signing in"** form every sign-in page links to.
 
 This repository is public on purpose, so every app's CI and Vercel build can install it without a
 token. It holds generic UI code only, with no business logic, data or credentials. Keep it that way:
@@ -77,6 +77,55 @@ What the Dialog guarantees (each item is checked by `npm test` in Chromium):
   itself after it unmounts, unless something else has taken focus by then.
 - **Probe timing.** Base UI returns focus to the dialog on the next animation frame. A test that
   presses Tab faster than that will report focus escaping when it has not. Wait about 60 ms per key.
+
+## Help signing in
+
+Someone who cannot sign in asks for help from the app's own sign-in page. The request lands in
+`public.login_help_requests` through `public.fn_login_help_submit`, and a Start Today person works it on the
+compliance workstation's **Login Help** tab, replying from their own mail or phone. Nothing is emailed.
+
+What it guarantees (checked by `npm test`, the form in Chromium):
+
+- it never says whether an address has an account: one confirmation for every accepted request, whatever the
+  database answers beside `ok`
+- it never asks for or sends a password; the caller's IP reaches the database only as an HMAC
+- a failure is announced as an alert and asks the person to try again; it is never shown as success
+- the confirmation replaces the form and takes focus; the address typed on the sign-in page carries over through
+  `sessionStorage`, never the URL
+- where the app has its own "Forgot password" page, the form offers it first
+
+Three pieces in an app:
+
+1. **The route**, `app/api/auth/login-help/route.js` (public: nobody who needs it has a session):
+
+   ```js
+   import { createLoginHelpHandler } from '@start-today/platform-ui/login-help/server';
+   export const POST = createLoginHelpHandler({
+     portal: 'hr',                                   // the app's key in fn_login_help_submit
+     secret: () => process.env.SESSION_SECRET,       // any server secret, 16+ characters; only HMACs the IP
+     submit: async (params) => {                     // the service-key call, answering the function's jsonb
+       const { data, error } = await supabaseAdmin().rpc('fn_login_help_submit', params);
+       return error ? null : data;
+     },
+   });
+   ```
+
+2. **The page**, `app/login/help/page.jsx`, inside the app's own sign-in card:
+
+   ```jsx
+   'use client';
+   import { LoginHelpForm } from '@start-today/platform-ui/login-help';
+   export default function Page() { return <AuthCard><LoginHelpForm resetHref="/forgot-password" /></AuthCard>; }
+   ```
+
+3. **The link** on the sign-in page, in place of any email address:
+
+   ```jsx
+   import { rememberForHelp } from '@start-today/platform-ui/login-help';
+   Trouble signing in? <a href="/login/help" onClick={() => rememberForHelp(email, errorCode)}>Get help</a>
+   ```
+
+An app's key must be in `fn_login_help_submit`'s list, or every request is answered "try again".
 
 ## Develop
 

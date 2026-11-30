@@ -1,4 +1,4 @@
-name: Dialog keeps every promise in a real browser
+name: Dialog and login help keep every promise in a real browser
 
 on:
   pull_request:
