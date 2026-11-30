@@ -41,12 +41,15 @@ const state = () => page.evaluate(() => {
 });
 const press = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(60); };
 
-for (const [id, name, closesOnBackdrop] of [['form', 'Add employee', true], ['sticky', 'Report incident', false], ['detail', 'Test Person', true]]) {
+for (const [id, name, closesOnBackdrop] of [['form', 'Add employee', true], ['sticky', 'Report incident', false], ['detail', 'Test Person', true], ['autofocus', 'Confirm write', true]]) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click(`#open-${id}`); await page.waitForTimeout(400);
   let s = await state();
   expect(s.open && s.name === name, `${id}: opens as a dialog named "${name}"`);
   expect(s.inside, `${id}: focus moves inside on open`);
+  if (id === 'autofocus') {
+    expect(await page.evaluate(() => document.activeElement.textContent) === 'Confirm', `${id}: an autoFocus child gets the initial focus`);
+  }
   expect(s.centred, `${id}: is centred, not pinned to an edge`);
   expect(s.hidden, `${id}: the page behind is hidden from assistive technology`);
   expect(s.unnamedClose === 0, `${id}: no icon-only button without a name`);

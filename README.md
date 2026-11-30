@@ -68,6 +68,9 @@ What the Dialog guarantees (each item is checked by `npm test` in Chromium):
 - **Static renders are empty.** The dialog renders through a portal, in the browser only. A test that
   calls `renderToStaticMarkup` on a component wrapped in `Dialog` gets nothing back. Split the content
   into its own component and render that.
+- **`autoFocus` is fine.** A child with `autoFocus` gets the first focus, and focus still returns to
+  the opener on close. Before 0.1.1 it did not: focus went to an earlier dialog's opener or to
+  `<body>`. If an app removed `autoFocus` to work around that, it can put it back after bumping the pin.
 - **Probe timing.** Base UI returns focus to the dialog on the next animation frame. A test that
   presses Tab faster than that will report focus escaping when it has not. Wait about 60 ms per key.
 
