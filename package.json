@@ -31,7 +31,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node test/dialog.browser.mjs && node --test test/login-help.server.test.mjs && node test/login-help.browser.mjs && node test/card-button.browser.mjs && node test/dates.test.mjs"
+    "test": "node test/dialog.browser.mjs && node --test test/login-help.server.test.mjs && node test/login-help.browser.mjs && node test/card-button.browser.mjs && node test/dates.test.mjs && node test/dates.browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0"
