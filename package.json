@@ -1,6 +1,6 @@
 {
   "name": "@start-today/platform-ui",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Shared UI primitives for the Start Today apps: an accessible, centred Dialog on Base UI, and the \"Help signing in\" form.",
   "type": "module",
@@ -8,6 +8,10 @@
     "./dialog": {
       "types": "./src/dialog/index.d.ts",
       "default": "./src/dialog/index.js"
+    },
+    "./card-button": {
+      "types": "./src/card-button/index.d.ts",
+      "default": "./src/card-button/index.js"
     },
     "./login-help": {
       "types": "./src/login-help/index.d.ts",
@@ -23,7 +27,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node test/dialog.browser.mjs && node --test test/login-help.server.test.mjs && node test/login-help.browser.mjs"
+    "test": "node test/dialog.browser.mjs && node --test test/login-help.server.test.mjs && node test/login-help.browser.mjs && node test/card-button.browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0"
