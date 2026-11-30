@@ -1,3 +1,80 @@
 # @start-today/platform-ui
 
-Shared UI primitives for the Start Today apps. Generic UI code only: public so app CI can install it without a token.
+Shared UI primitives for the Start Today apps. Today it holds one: an accessible, centred **Dialog**
+built on [Base UI](https://base-ui.com).
+
+This repository is public on purpose, so every app's CI and Vercel build can install it without a
+token. It holds generic UI code only, with no business logic, data or credentials. Keep it that way:
+anything app-specific belongs in the app or in a private package.
+
+## Why it exists
+
+Each app used to hand-build its own overlays, and almost none trapped focus, closed on Escape or
+returned focus to the button that opened them. Many were edge drawers, which the platform's UI
+standards ban. One shared component means a fix lands once and reaches every app through a pin bump.
+
+What the Dialog guarantees (each item is checked by `npm test` in Chromium):
+
+- `role="dialog"`, named by `label`; the page behind is hidden from assistive technology
+- focus moves inside on open and back to the opener on close
+- Tab and Shift+Tab stay inside
+- Escape closes it; a backdrop click closes it unless `dismissOnBackdrop={false}`, and focus stays
+  inside when it does not close
+- the page behind does not scroll
+- it is centred, never pinned to an edge
+- Base UI loads lazily, so it adds about 1 kB to a page's first-load JavaScript instead of about 22 kB
+
+## Use it in an app
+
+1. Add the dependency, **pinned to a commit SHA**:
+
+   ```json
+   "@start-today/platform-ui": "github:Starttodaybiz/platform-ui#<sha>"
+   ```
+
+2. Let Next compile it (it ships JSX source), in `next.config.js`:
+
+   ```js
+   transpilePackages: ['@start-today/platform-ui'],
+   ```
+
+3. Replace a hand-built overlay. Keep the pattern the app already has, rendering it when open:
+
+   ```jsx
+   import { Dialog, DialogClose } from '@start-today/platform-ui/dialog';
+
+   {open && (
+     <Dialog label="Add employee" onClose={() => setOpen(false)} width={520}>
+       …the panel's existing content…
+     </Dialog>
+   )}
+   ```
+
+   Remove the old backdrop `div` and the panel `div`, along with their `onClick={onClose}` and
+   `stopPropagation`. Move the panel's background, padding and layout into `style`. Give icon-only
+   close buttons `aria-label="Close"`, or use `<DialogClose />`.
+
+| prop | default | |
+|---|---|---|
+| `label` | required | the accessible name; use the visible heading's words |
+| `onClose` | required | called on Escape, a backdrop click and `DialogClose` |
+| `width` | `560` | max width in px; ~720 for detail views |
+| `dismissOnBackdrop` | `true` | `false` for forms that hold typed input |
+| `zIndex` | `1100` | for a dialog opened from inside another |
+| `style` | | panel styles: background, padding, layout |
+
+### Things that bite
+
+- **Static renders are empty.** The dialog renders through a portal, in the browser only. A test that
+  calls `renderToStaticMarkup` on a component wrapped in `Dialog` gets nothing back. Split the content
+  into its own component and render that.
+- **Probe timing.** Base UI returns focus to the dialog on the next animation frame. A test that
+  presses Tab faster than that will report focus escaping when it has not. Wait about 60 ms per key.
+
+## Develop
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
