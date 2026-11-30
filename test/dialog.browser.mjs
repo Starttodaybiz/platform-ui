@@ -72,6 +72,23 @@ for (const [id, name, closesOnBackdrop] of [['form', 'Add employee', true], ['st
     await press('Escape'); await page.waitForTimeout(250);
   }
 }
+// SVG openers (a chart's <g role="button" tabindex="0"> or <circle tabindex="0">) are focusable but
+// are not HTMLElements, and Base UI 1.9.0 only returns focus to an HTMLElement. Opened from the
+// keyboard, closed by Escape, a backdrop click and the close button: focus must come back each time.
+for (const id of ['svg-g', 'svg-circle']) {
+  for (const how of ['Escape', 'backdrop', 'close button']) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.focus(`#open-${id}`); await press('Enter'); await page.waitForTimeout(400);
+    let s = await state();
+    expect(s.open && s.inside, `${id}: Enter on the SVG opener opens the dialog with focus inside`);
+    if (how === 'Escape') await press('Escape');
+    else if (how === 'backdrop') await page.mouse.click(4, 400);
+    else await page.click('[role=dialog] [aria-label=Close]');
+    await page.waitForTimeout(250);
+    s = await state();
+    expect(!s.open && s.active === `open-${id}`, `${id}: closed by ${how}, focus returns to the SVG opener (got ${s.active})`);
+  }
+}
 expect(errors.length === 0, `no page errors (${errors.join('; ')})`);
 await browser.close();
 if (failures.length) { console.error(`\n${failures.length} check(s) failed`); process.exit(1); }
