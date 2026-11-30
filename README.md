@@ -153,6 +153,29 @@ visible outline. Its accessible name is its visible text.
 
 `npm test` checks every point above in Chromium (`test/card-button.browser.mjs`).
 
+## Dates on file, and what day it is: `dates`
+
+```js
+import { localeDay, todayInBusinessZone, isPastDue, daysUntil } from '@start-today/platform-ui/dates';
+
+localeDay(row.due_date)                                   // '2026-03-15' → "3/15/2026" in every time zone
+localeDay('2026-03', 'en-US', { month: 'long', year: 'numeric' })   // "March 2026"
+todayInBusinessZone()                                     // the day in America/Chicago, browser or server
+isPastDue(row.due_date)                                   // overdue only once the due day has passed in Chicago
+```
+
+- **`localeDay(value, locale, options)`** replaces `new Date(value).toLocaleDateString(locale, options)`. A bare
+  `YYYY-MM-DD` or `YYYY-MM` (Postgres `date` columns, month keys) reads as written. Before, west of UTC they showed
+  the day or month before. A timestamp or a `Date` is formatted exactly as before, so it's safe without knowing the
+  column type.
+- **`todayInBusinessZone()`** replaces `new Date().toISOString().slice(0, 10)`, which is the UTC day and already
+  tomorrow in US evenings. The business time zone is **America/Chicago**, decided by the owner on 2026-11-30. Use it
+  for date-input defaults and every due-today, overdue or days-left check, in client and server code alike.
+- `dayInZone(instant, tz)`, `daysBetween(a, b)`, `daysUntil(due)` and `isPastDue(due)` do deadline arithmetic on day
+  strings, so there's no time-zone drift. A deadline is not overdue on its own day.
+- **Testing:** CI runners are UTC, where the day-before bug cannot be seen. Run date tests with `process.env.TZ` set to a
+  US zone (`test/dates.test.mjs` runs every check in five zones, including a control that reproduces the bug).
+
 ## Develop
 
 ```bash
