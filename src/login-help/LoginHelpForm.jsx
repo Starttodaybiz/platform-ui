@@ -13,11 +13,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PROBLEMS, DETAIL_MAX, INTRO, CONFIRMATION, UNAVAILABLE, HANDOFF_KEY } from './words.js';
 
 const NAVY = '#1E3A5F';
+// The form is drawn for a WHITE card. Many apps' layouts declare <meta name="color-scheme" content="dark"> (or "light
+// dark") for the dark app behind sign-in, and a browser then draws any control without its own colours dark grey, so
+// the fields came out dark inside the white card (carl for everyone, HR and insure in dark mode, with HR's own input
+// colour making typed text near-black on dark grey). So the form says it is light, and its fields carry their own
+// background and text colour, whatever the page around them declares or its CSS sets.
 const s = {
+  root: { colorScheme: 'light' },
   h1: { fontSize: 22, fontWeight: 700, color: '#0F172A', margin: '0 0 8px', outline: 'none' },
   sub: { fontSize: 14, color: '#475569', lineHeight: 1.55, margin: '0 0 16px' },
   label: { display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 },
-  input: { width: '100%', boxSizing: 'border-box', padding: '9px 11px', fontSize: 14, border: '1px solid #CBD5E1', borderRadius: 6, fontFamily: 'inherit' },
+  input: { width: '100%', boxSizing: 'border-box', padding: '9px 11px', fontSize: 14, border: '1px solid #CBD5E1', borderRadius: 6, fontFamily: 'inherit', background: '#fff', color: '#0F172A' },
   field: { marginBottom: 14 },
   radio: { display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 14, color: '#1E293B', marginBottom: 6, cursor: 'pointer' },
   button: { width: '100%', padding: '10px 14px', fontSize: 14, fontWeight: 600, background: NAVY, color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit' },
@@ -40,7 +46,7 @@ export function LoginHelpView({ email, problem, detail, busy, error, sent, reset
   const signInHref = sameSitePath(rawSignIn, '/login');
   if (sent) {
     return (
-      <div>
+      <div style={s.root}>
         <h1 ref={headingRef} tabIndex={-1} style={s.h1}>Request sent</h1>
         <p role="status" style={s.sub}>{CONFIRMATION}</p>
         <a href={signInHref} style={s.back}>Back to sign in</a>
@@ -48,7 +54,7 @@ export function LoginHelpView({ email, problem, detail, busy, error, sent, reset
     );
   }
   return (
-    <div>
+    <div style={s.root}>
       <h1 ref={headingRef} tabIndex={-1} style={s.h1}>Help signing in</h1>
       <p style={s.sub}>{INTRO}</p>
       {resetHref ? (

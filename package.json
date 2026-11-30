@@ -1,6 +1,6 @@
 {
   "name": "@start-today/platform-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Shared UI primitives for the Start Today apps: an accessible, centred Dialog on Base UI, and the \"Help signing in\" form.",
   "type": "module",
