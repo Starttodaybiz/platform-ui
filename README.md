@@ -71,6 +71,10 @@ What the Dialog guarantees (each item is checked by `npm test` in Chromium):
 - **`autoFocus` is fine.** A child with `autoFocus` gets the first focus, and focus still returns to
   the opener on close. Before 0.1.1 it did not: focus went to an earlier dialog's opener or to
   `<body>`. If an app removed `autoFocus` to work around that, it can put it back after bumping the pin.
+- **SVG openers get focus back.** A chart's `<g role="button" tabindex="0">` or `<circle tabindex="0">`
+  can open a dialog, and focus returns to it on close. Before 0.1.2 it did not: Base UI 1.9.0 only
+  returns focus to an `HTMLElement`, so focus went to `<body>`. The dialog now focuses an SVG opener
+  itself after it unmounts, unless something else has taken focus by then.
 - **Probe timing.** Base UI returns focus to the dialog on the next animation frame. A test that
   presses Tab faster than that will report focus escaping when it has not. Wait about 60 ms per key.
 

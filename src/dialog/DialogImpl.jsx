@@ -34,9 +34,33 @@ export function Dialog({
 }) {
   // Return focus to the element that opened the dialog, recorded by ./Dialog.jsx before any autoFocus
   // child could move it. Fall back to Base UI's own choice if that element is gone or was <body>.
-  const finalFocus = () => (
-    opener && opener.isConnected && opener !== opener.ownerDocument.body ? opener : true
+  //
+  // Base UI 1.9.0 only returns focus to an HTMLElement. An SVG opener (a chart's
+  // <g role="button" tabindex="0"> or <circle tabindex="0">) is focusable but is not one, so Base UI
+  // silently drops it and focus lands on <body>. For those we tell Base UI not to return focus and do
+  // it ourselves once the dialog has unmounted. Covered by test/'svg-g' and 'svg-circle'.
+  const usable = Boolean(opener && opener.isConnected && opener !== opener.ownerDocument.body);
+  const view = usable ? opener.ownerDocument.defaultView : null;
+  const returnByHand = Boolean(
+    view && !(opener instanceof view.HTMLElement) && typeof opener.focus === 'function',
   );
+  const finalFocus = () => {
+    if (!usable) return true;
+    return returnByHand ? false : opener;
+  };
+  const openerRef = React.useRef(null);
+  openerRef.current = returnByHand ? opener : null;
+  React.useEffect(() => () => {
+    const el = openerRef.current;
+    if (!el) return;
+    // Base UI queues its own return in a microtask on unmount; run after it, and only if nothing else
+    // has taken focus since (focus is on <body> once the popup is gone).
+    queueMicrotask(() => {
+      const doc = el.ownerDocument;
+      const active = doc.activeElement;
+      if (el.isConnected && (!active || active === doc.body)) el.focus({ preventScroll: true });
+    });
+  }, []);
   return (
     <Base.Root
       open
