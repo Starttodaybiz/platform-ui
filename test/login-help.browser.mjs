@@ -17,6 +17,14 @@ writeFileSync(join(out, 'index.html'), '<!doctype html><html lang="en"><body sty
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+// The form's props, as an app writes them in its source, set before the page's script runs.
+await page.addInitScript(() => { window.__props = JSON.parse(localStorage.getItem('__props') || '{}'); });
+const withProps = async (props) => {
+  await page.goto(url());
+  await page.evaluate((p) => localStorage.setItem('__props', JSON.stringify(p)), props);
+  await page.reload();
+  await page.waitForSelector('#login-help-email');
+};
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const url = (q = '') => 'file://' + join(out, 'index.html') + q;
@@ -25,8 +33,7 @@ const expect = (ok, what) => { if (!ok) failures.push(what); console.log(`${ok ?
 const press = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(40); };
 
 // 1. What it says and how it is labelled.
-await page.goto(url('?reset=/forgot-password'));
-await page.waitForSelector('#login-help-email');
+await withProps({ resetHref: '/forgot-password' });
 expect(await page.locator('h1').textContent() === 'Help signing in', 'the heading says what the page is');
 expect(await page.getByLabel('Email you sign in with').count() === 1, 'the address field is labelled');
 expect(await page.getByRole('group', { name: 'What is stopping you?' }).count() === 1, 'the choices are a group named by its question');
@@ -62,7 +69,7 @@ expect(sentBody.url === '/api/auth/login-help' && sentBody.body.email === 'perso
 expect(!('password' in sentBody.body), 'it never sends a password field');
 
 // 4. The handoff from the sign-in page fills the address and carries the sign-in's error code; no reset link when the app has none.
-await page.goto(url());
+await withProps({});
 await page.evaluate(() => { window.rememberForHelp('handed@example.test', 'invalid_credentials'); });
 await page.reload(); await page.waitForSelector('#login-help-email'); await page.waitForTimeout(100);
 expect(await page.inputValue('#login-help-email') === 'handed@example.test', 'the address typed on the sign-in page is filled in');
@@ -71,6 +78,13 @@ expect(page.url().endsWith('index.html'), 'nothing about the person is in the UR
 await page.getByRole('radio', { name: 'Something else' }).check();
 await page.click('button[type=submit]'); await page.waitForSelector('[role=status]');
 expect(await page.evaluate(() => window.__posts[window.__posts.length - 1].body.signin_error) === 'invalid_credentials', 'the sign-in\'s error code goes with the request');
+
+// 5. A link the form draws stays on the app's own site: another site, '//host' or 'javascript:' is dropped.
+await withProps({ resetHref: 'javascript:alert(1)', signInHref: '//evil.example/login' });
+expect(await page.getByRole('link', { name: 'Reset it yourself' }).count() === 0, 'a javascript: reset link is dropped');
+expect(await page.getByRole('link', { name: 'Back to sign in' }).getAttribute('href') === '/login', 'a sign-in link to another site falls back to /login');
+await withProps({ resetHref: 'https://evil.example/reset' });
+expect(await page.getByRole('link', { name: 'Reset it yourself' }).count() === 0, 'a reset link to another site is dropped');
 
 expect(errors.length === 0, `no page errors (${errors.join(' | ')})`);
 await browser.close();

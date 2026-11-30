@@ -27,8 +27,17 @@ const s = {
   back: { display: 'block', textAlign: 'center', marginTop: 16, fontSize: 13, color: NAVY },
 };
 
+// A link this form draws must stay on the app's own site: a path starting with one '/'. Anything else (another
+// site, '//host', 'javascript:') is dropped, so a caller that ever passes a value it did not write cannot turn the
+// form's links into a redirect or a script. Exported for the tests.
+export function sameSitePath(href, fallback = null) {
+  return typeof href === 'string' && /^\/(?![\/\\])[^\s]*$/.test(href) ? href : fallback;
+}
+
 // EXPORTED FOR TESTS AND FOR APPS THAT HOLD THE STATE THEMSELVES: every word a person reads is drawn here.
-export function LoginHelpView({ email, problem, detail, busy, error, sent, resetHref, signInHref = '/login', onEmail, onProblem, onDetail, onSubmit, headingRef }) {
+export function LoginHelpView({ email, problem, detail, busy, error, sent, resetHref: rawReset, signInHref: rawSignIn = '/login', onEmail, onProblem, onDetail, onSubmit, headingRef }) {
+  const resetHref = sameSitePath(rawReset);
+  const signInHref = sameSitePath(rawSignIn, '/login');
   if (sent) {
     return (
       <div>

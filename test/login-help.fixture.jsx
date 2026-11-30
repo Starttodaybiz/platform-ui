@@ -11,9 +11,10 @@ window.fetch = async (url, init) => {
 };
 window.rememberForHelp = rememberForHelp;
 
-const params = new URLSearchParams(location.search);
+// Which props the form gets is set by the test before load (window.__props), the way an app writes them in its own
+// source, rather than read from the page's address.
 createRoot(document.getElementById('root')).render(
   <div style={{ maxWidth: 420, margin: '40px auto', padding: 28, background: '#fff', borderRadius: 8 }}>
-    <LoginHelpForm resetHref={params.get('reset') || undefined} />
+    <LoginHelpForm {...(window.__props || {})} />
   </div>,
 );
