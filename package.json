@@ -1,0 +1,41 @@
+{
+  "name": "@start-today/platform-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared UI primitives for the Start Today apps. Today: one accessible, centred Dialog on Base UI.",
+  "type": "module",
+  "exports": {
+    "./dialog": {
+      "types": "./src/dialog/index.d.ts",
+      "default": "./src/dialog/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test/dialog.browser.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0"
+  },
+  "peerDependencies": {
+    "next": ">=15",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "next": "15.5.29",
+    "playwright": "1.63.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Starttodaybiz/platform-ui.git"
+  },
+  "license": "UNLICENSED",
+  "author": "Start Today, LLC"
+}
